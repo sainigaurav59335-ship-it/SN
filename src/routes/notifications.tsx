@@ -1,0 +1,7 @@
+import { createFileRoute,Link } from '@tanstack/react-router';
+import { Bell,CheckCheck,ArrowUpRight } from 'lucide-react';
+import { useCampus } from '@/components/campus/context';
+import { PageHeading,prettyDate,Empty } from '@/components/campus/common';
+import { pageHead } from '@/lib/campus';
+export const Route=createFileRoute('/notifications')({head:()=>pageHead('Notifications'),component:Notifications});
+function Notifications(){const {state,save,busy}=useCampus();return <><PageHeading eyebrow="KEEPING YOU IN THE LOOP" title="Your notifications" description="Updates from your support team, without sensitive details in previews."><button className="button-secondary" disabled={busy||!state.started} onClick={()=>save({type:'read'}).catch(()=>{})}><CheckCheck size={16}/> Mark all as read</button></PageHeading><div className="notification-list">{state.notifications.map(n=><section key={n.id} className={`panel notification-card ${n.read?'':'unread'}`}><span className="category-icon tone-0"><Bell size={19}/></span><div><h2>{n.title}</h2><p>{n.text}</p><small>{prettyDate(n.date)} · {n.read?'Read':'Unread'}</small></div>{n.requestId?<Link to="/request/$id" params={{id:n.requestId}} className="text-link">View request <ArrowUpRight size={14}/></Link>:<Link to="/appointments" className="text-link">View appointments <ArrowUpRight size={14}/></Link>}</section>)}</div>{state.notifications.length===0&&<Empty title="You’re all caught up"><p>Updates about your requests and appointments will appear here.</p></Empty>}</>;}

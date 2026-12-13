@@ -1,0 +1,7 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { z } from 'zod';
+import { useCampus } from '@/components/campus/context';
+import { PageHeading,RequestTable,NewRequestLink } from '@/components/campus/common';
+import { pageHead,statuses } from '@/lib/campus';
+export const Route=createFileRoute('/requests')({validateSearch:z.object({q:z.string().optional(),status:z.string().optional()}),head:()=>pageHead('My requests'),component:Requests});
+function Requests(){const {state}=useCampus();const {q='',status=''}=Route.useSearch();const navigate=Route.useNavigate();const requests=state.requests.filter(r=>(!q||`${r.title} ${r.number}`.toLowerCase().includes(q.toLowerCase()))&&(!status||r.status===status));return <><PageHeading eyebrow="YOUR SUPPORT JOURNEY" title="My requests" description="Follow your requests, read updates and know what happens next."><NewRequestLink/></PageHeading><div className="filters"><input aria-label="Search requests" placeholder="Search request title or ID…" value={q} onChange={e=>navigate({search:p=>({...p,q:e.target.value})})}/><select aria-label="Filter request status" value={status} onChange={e=>navigate({search:p=>({...p,status:e.target.value})})}><option value="">All statuses</option>{statuses.map(s=><option key={s}>{s}</option>)}</select></div><section className="panel" style={{padding:0}}><RequestTable requests={requests} compact/></section></>;}
